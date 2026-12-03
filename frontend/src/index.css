@@ -464,10 +464,7 @@
 .mk-meta small { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .mk-meta span { font-size: 15px; color: var(--ink); }
 
-/* ── Product modal ────────────────────────────────────── */
-/* Styled with Tailwind classes in ProductModal.jsx; only the animations live here. */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideUp { from { transform: translateY(16px); } to { transform: translateY(0); } }
 
 /* ── Footer ───────────────────────────────────────────── */
 .site-footer { border-top: 1px solid var(--line); padding: 56px 0 24px; }

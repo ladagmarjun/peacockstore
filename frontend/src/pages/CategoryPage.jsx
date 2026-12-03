@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import Navbar       from '../components/Navbar';
 import Footer       from '../components/Footer';
 import ProductCard  from '../components/ProductCard';
-import ProductModal from '../components/ProductModal';
 import { api, assetUrl } from '../services/api';
 import { coverOf } from '../utils/productPhotos';
 import { fitsGender, genderName, isGenderCategory } from '../utils/gender';
@@ -17,7 +16,6 @@ export default function CategoryPage({ gender = null }) {
   const catPath  = (c) => gender ? `/${gender}/${c.slug}` : `/category/${c.slug}`;
   const [categories, setCategories] = useState(null);
   const [products,   setProducts]   = useState(null);
-  const [selected,   setSelected]   = useState(null);
 
   useEffect(() => {
     api.getCategories().then(cs => setCategories(cs.filter(c => c.slug !== 'all'))).catch(() => setCategories([]));
@@ -100,13 +98,12 @@ export default function CategoryPage({ gender = null }) {
           <div className="empty">No products {category ? 'in this category' : `for ${gName}`} yet.</div>
         ) : (
           <div className="product-grid">
-            {shown.map(p => <ProductCard key={p.id} product={p} onClick={setSelected} />)}
+            {shown.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
         )}
       </section>
 
       <Footer />
-      {selected && <ProductModal product={selected} onClose={() => setSelected(null)} />}
     </>
   );
 }

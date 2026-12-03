@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Navbar       from '../components/Navbar';
 import Footer       from '../components/Footer';
 import ProductCard  from '../components/ProductCard';
-import ProductModal from '../components/ProductModal';
 import BranchFinder from '../components/BranchFinder';
 import HeroSlider   from '../components/HeroSlider';
 import MarketplaceIcon from '../components/MarketplaceIcon';
@@ -58,7 +57,6 @@ export default function HomePage() {
   const [stores,      setStores]      = useState([]);
   const [banners,     setBanners]     = useState([]);
   const [midBanner,   setMidBanner]   = useState(null);
-  const [selected,    setSelected]    = useState(null);
   const [loading,     setLoading]     = useState(true);
   const shopRef = useRef(null);
 
@@ -196,7 +194,7 @@ export default function HomePage() {
             sub="The latest genuine leather pieces — designed to elevate your everyday."
           />
           <div className="product-grid">
-            {newArrivals.map(p => <ProductCard key={p.id} product={p} onClick={setSelected} />)}
+            {newArrivals.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
           <div className="section-cta">
             <a href="#shop" className="btn">View all</a>
@@ -291,7 +289,7 @@ export default function HomePage() {
           <div className="empty">No products found.</div>
         ) : (
           <div className="product-grid">
-            {shown.map(p => <ProductCard key={p.id} product={p} onClick={setSelected} />)}
+            {shown.map(p => <ProductCard key={p.id} product={p} />)}
           </div>
         )}
       </section>
@@ -337,7 +335,6 @@ export default function HomePage() {
 
       <Footer />
 
-      {selected && <ProductModal product={selected} onClose={() => setSelected(null)} />}
     </>
   );
 }

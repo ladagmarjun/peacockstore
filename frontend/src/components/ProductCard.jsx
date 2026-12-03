@@ -1,16 +1,18 @@
+import { Link } from 'react-router-dom';
 import { assetUrl } from '../services/api';
 import { coverOf, hoverOf } from '../utils/productPhotos';
+import { productPath } from '../pages/ProductPage';
 
 function fmtPrice(n) {
   return '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2 });
 }
 
-export default function ProductCard({ product, onClick }) {
+export default function ProductCard({ product }) {
   const cover = coverOf(product);
   // The photo the admin picked for hover (or the second photo) fades in on hover.
   const hover = hoverOf(product);
   return (
-    <div className="card" onClick={() => onClick(product)}>
+    <Link className="card" to={productPath(product)}>
       <div className="card-img">
         {cover
           ? <>
@@ -30,6 +32,6 @@ export default function ProductCard({ product, onClick }) {
           </div>
         )}
       </div>
-    </div>
+    </Link>
   );
 }
