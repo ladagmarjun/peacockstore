@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useLocation } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import MarketplaceIcon from '../components/MarketplaceIcon';
 import { api, assetUrl } from '../services/api';
 import { productPhotos } from '../utils/productPhotos';
+import { GENDER_MENUS, genderName } from '../utils/gender';
+
+const GENDER_KEYS = GENDER_MENUS.map(g => g.key);
 
 function fmtPrice(n) {
   return '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2 });
@@ -39,6 +42,7 @@ function parse(v, fallback) {
 
 export default function ProductPage() {
   const { slug } = useParams();
+  const location = useLocation();
   const [product,   setProduct]   = useState(undefined); // undefined = loading, null = not found
   const [activeIdx, setActiveIdx] = useState(0);
 
@@ -97,20 +101,28 @@ export default function ProductPage() {
   ].filter(([, v]) => v);
 
   const cat = product.category;
+  // Breadcrumb follows the Men / Women menus: a men's or women's product uses
+  // its own gender; a unisex one uses the menu the shopper came from, if any.
+  const gender = GENDER_KEYS.includes(product.gender)
+    ? product.gender
+    : (GENDER_KEYS.includes(location.state?.gender) ? location.state.gender : null);
 
   return (
     <>
       <Navbar />
 
-      <section className="wrap pt-6 pb-16 max-[751px]:px-0 max-[751px]:pt-0">
+      {/* `!` so these win over the plain .wrap padding in index.css */}
+      <section className="wrap pt-8! pb-16! max-[751px]:px-0! max-[751px]:pt-0!">
         <nav className="flex flex-wrap gap-2 mb-5 text-[13px] text-muted max-[751px]:px-5 max-[751px]:pt-4" aria-label="Breadcrumb">
           <Link to="/" className="hover:underline">Home</Link>
-          {cat?.slug && <><span>/</span><Link to={`/category/${cat.slug}`} className="hover:underline">{cat.name}</Link></>}
+          {gender && <><span>/</span><Link to={`/${gender}`} className="hover:underline">{genderName(gender)}</Link></>}
+          {cat?.slug && <><span>/</span><Link to={gender ? `/${gender}/${cat.slug}` : `/category/${cat.slug}`} className="hover:underline">{cat.name}</Link></>}
           <span>/</span><span aria-current="page" className="text-ink">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-[1.1fr_1fr] gap-12 items-start max-[991px]:grid-cols-1 max-[991px]:gap-0">
-          <div className="relative flex items-center justify-center aspect-[4/5] overflow-hidden bg-white max-[991px]:aspect-square">
+        <div className="grid grid-cols-[1fr_1fr] gap-12 items-start max-[991px]:grid-cols-1 max-[991px]:gap-0">
+          {/* 2:3, the shape of the uploaded photos, so they fill the frame edge to edge */}
+          <div className="relative flex items-center justify-center aspect-[2/3] overflow-hidden bg-white max-[991px]:aspect-square">
             {activeImg
               ? <img className="absolute inset-0 z-1 size-full object-contain" src={assetUrl(activeImg.url)} alt={product.name} />
               : <div className="text-[150px]">{product.glyph}</div>

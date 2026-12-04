@@ -5,7 +5,26 @@ import Footer       from '../components/Footer';
 import ProductCard  from '../components/ProductCard';
 import { api, assetUrl } from '../services/api';
 import { coverOf } from '../utils/productPhotos';
-import { fitsGender, genderName, isGenderCategory } from '../utils/gender';
+import { fitsGender, genderName, isGenderCategory, hasGenderMenus, categoriesFor } from '../utils/gender';
+
+const SORTS = [
+  { value: 'featured',   label: 'Featured' },
+  { value: 'newest',     label: 'Newest' },
+  { value: 'price-asc',  label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+];
+
+// Products without a price (0) always go last when sorting by price.
+function sortProducts(list, sort) {
+  const price = (p) => Number(p.price) || 0;
+  const byPrice = (dir) => (a, b) => (!price(a) - !price(b)) || dir * (price(a) - price(b));
+  switch (sort) {
+    case 'newest':     return [...list].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    case 'price-asc':  return [...list].sort(byPrice(1));
+    case 'price-desc': return [...list].sort(byPrice(-1));
+    default:           return list;
+  }
+}
 
 // /category/:slug lists one category. /men and /women (optionally with a
 // category, e.g. /men/coin-purse) list that gender's products, unisex included.
@@ -16,6 +35,7 @@ export default function CategoryPage({ gender = null }) {
   const catPath  = (c) => gender ? `/${gender}/${c.slug}` : `/category/${c.slug}`;
   const [categories, setCategories] = useState(null);
   const [products,   setProducts]   = useState(null);
+  const [sort,       setSort]       = useState('featured');
 
   useEffect(() => {
     api.getCategories().then(cs => setCategories(cs.filter(c => c.slug !== 'all'))).catch(() => setCategories([]));
@@ -30,6 +50,11 @@ export default function CategoryPage({ gender = null }) {
   const children = category
     ? categories.filter(c => c.parent_id === category.id && (!gender || !c.genders || c.genders.includes(gender)))
     : [];
+  // Under Men / Women, the chips are the same categories as the navbar menu,
+  // led by "All Men" / "All Women"; elsewhere, the category's subcategories.
+  const genderChips = gender && categories && hasGenderMenus(categories)
+    ? categoriesFor(categories, gender)
+    : null;
   // A bare /men or /women page has no category; it lists all of that gender.
   const found    = category || (gender && !slug);
   const title    = category ? (gName ? `${gName}'s ${category.name}` : category.name) : (gName || 'Category');
@@ -79,12 +104,31 @@ export default function CategoryPage({ gender = null }) {
       </section>
 
       <section className="section wrap">
-        {children.length > 0 && (
-          <div className="filters cat-sub">
-            <Link className="chip active" to={catPath(category)}>All {category.name}</Link>
-            {children.map(c => (
-              <Link key={c.slug} className="chip" to={catPath(c)}>{c.name}</Link>
-            ))}
+        {found && !loading && (
+          <div className="cat-toolbar">
+            {genderChips?.length > 0 ? (
+              <div className="filters">
+                <Link className={`chip${!slug ? ' active' : ''}`} to={`/${gender}`}>All {gName}</Link>
+                {genderChips.map(c => (
+                  <Link key={c.slug} className={`chip${c.slug === slug ? ' active' : ''}`} to={catPath(c)}>{c.name}</Link>
+                ))}
+              </div>
+            ) : children.length > 0 ? (
+              <div className="filters">
+                <Link className="chip active" to={catPath(category)}>All {category.name}</Link>
+                {children.map(c => (
+                  <Link key={c.slug} className="chip" to={catPath(c)}>{c.name}</Link>
+                ))}
+              </div>
+            ) : <div />}
+            {shown.length > 1 && (
+              <label className="sort-select">
+                <span>Sort by</span>
+                <select value={sort} onChange={e => setSort(e.target.value)}>
+                  {SORTS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+                </select>
+              </label>
+            )}
           </div>
         )}
 
@@ -98,7 +142,7 @@ export default function CategoryPage({ gender = null }) {
           <div className="empty">No products {category ? 'in this category' : `for ${gName}`} yet.</div>
         ) : (
           <div className="product-grid">
-            {shown.map(p => <ProductCard key={p.id} product={p} />)}
+            {sortProducts(shown, sort).map(p => <ProductCard key={p.id} product={p} />)}
           </div>
         )}
       </section>
