@@ -28,15 +28,6 @@ const WHY = [
   },
 ];
 
-// Fallback mid-page promo, shown when no `middle` banner is configured in the admin.
-const MID_BANNER = {
-  image:    null, // e.g. '/mid-banner.jpg'
-  eyebrow:  'Peacock Genuine Leather',
-  headline: 'Made to be carried for years',
-  text:     'Real leather that softens and ages with character — find the piece that fits your every day.',
-  cta:      { label: 'Shop All', href: '#shop' },
-};
-
 
 function SectionHead({ title, sub, children }) {
   return (
@@ -156,34 +147,25 @@ export default function HomePage() {
     })
     .filter(c => c.product), [categories, products, slugsUnder]);
 
-  const mid = midBanner ? {
+  const mid = midBanner && {
     image:    assetUrl(midBanner.image_url),
     eyebrow:  midBanner.label,
     align:    midBanner.align,
     headline: midBanner.headline,
     text:     midBanner.subtext,
     cta:      midBanner.link_url && { label: 'Shop Now', href: midBanner.link_url },
-  } : MID_BANNER;
-  const midHasText = mid.eyebrow || mid.headline || mid.text || mid.cta;
+  };
+  const midHasText = mid && (mid.eyebrow || mid.headline || mid.text || mid.cta);
 
   return (
     <>
       <Navbar />
 
-      {/* Hero — admin slideshow if banners exist, otherwise a plain editorial hero */}
+      {/* Hero — admin slideshow; an empty placeholder (no text) while loading or if none are set */}
       {banners.length > 0 ? (
         <HeroSlider banners={banners} />
       ) : (
-        <section className="lhero">
-          <div className="lhero-inner">
-            <h1>Style, well crafted</h1>
-            <p>Genuine leather bags, backpacks, slings and belts — made to be carried for years.</p>
-            <div className="lhero-cta">
-              <a className="btn-outline-light" href="#shop">Shop All</a>
-              <a className="btn-outline-light" href="#branches">Visit Our Branches</a>
-            </div>
-          </div>
-        </section>
+        <section className="lhero" aria-hidden="true" />
       )}
 
       {/* New arrivals */}
@@ -202,7 +184,8 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Mid-page promo banner */}
+      {/* Mid-page promo banner — only shown once one is configured in the admin */}
+      {mid && (
       <section
         className={`mid-banner${mid.image ? ' has-image' : ''}${midHasText ? ' has-text' : ''}`}
         style={mid.image ? { backgroundImage: `url(${mid.image})` } : undefined}
@@ -214,6 +197,7 @@ export default function HomePage() {
           {mid.cta && <a className="btn-outline-light" href={mid.cta.href}>{mid.cta.label}</a>}
         </div>
       </section>
+      )}
 
       {/* Shop by category */}
       {tiles.length > 0 && (
