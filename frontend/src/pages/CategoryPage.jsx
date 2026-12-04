@@ -75,9 +75,15 @@ export default function CategoryPage({ gender = null }) {
     return products.filter(p => slugs.has(p.category?.slug) && fitsGender(p, gender));
   })();
 
-  // Banner photo: the category's own image, else its parent's, else the
-  // first product's photo; the plain gradient shows if none exist.
-  const bannerImg = category?.image_url || parent?.image_url || (shown[0] && coverOf(shown[0]));
+  // Banner photo: the category's own image, else its parent's, else (on a
+  // bare /men or /women page) the image set on the Men / Women category in
+  // the admin, else the first product's photo; the plain gradient shows if none exist.
+  const genderCat = gender && categories?.find(c => c.slug === gender);
+  // Under Women, a category filed under the old "Men" parent shouldn't borrow
+  // the Men photo, so the gender's own image wins over a Men/Women parent.
+  const parentImg = gender && isGenderCategory(parent) ? null : parent?.image_url;
+  const bannerImg = category?.image_url || parentImg || genderCat?.image_url
+    || (shown[0] && coverOf(shown[0]));
 
   return (
     <>
